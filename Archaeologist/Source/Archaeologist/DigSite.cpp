@@ -610,3 +610,15 @@ void ADigSite::TryRevealArtifacts(const FIntVector& Cell, AActor* Digger)
         }
     }
 }
+
+
+///////////////////////////////////////////////////////////////////////////
+//Public 函数 用于检查该点/位置是否被泥土占用
+//主要用于文物收取函数。
+bool ADigSite::IsSoilOccupiedAtWorldPoint(const FVector& WorldPoint) const
+{
+    const FVector LocalPoint = GetActorTransform().InverseTransformPosition(WorldPoint);//chek world point
+    const FIntVector Cell = LocalToCell(LocalPoint);
+    //Use IsValidCel:()
+    return IsValidCell(Cell) && IsCellOccupied(FDigCellCoord::FromIntVector(Cell));
+}
