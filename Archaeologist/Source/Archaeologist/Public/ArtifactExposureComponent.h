@@ -50,6 +50,6 @@ public:
 	UFUNCTION(BlueprintPure, Category = "Exposure")
 	bool CanCollect() const;
 
-	UFUNCTION(BlueprintPure, Category = "Exposure")
+	UFUNCTION(BlueprintCallable, Category = "Exposure")
 	void CalculateExposureRatio() const;
 };
