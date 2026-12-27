@@ -23,9 +23,8 @@ protected:
 public:
 	// Called every frame
 	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
-	
 
-	//�� UE �༭������ͼ��ʹ��
+	// 在 UE 编辑器和蓝图中使用
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Exposure")
 	float ExposureThreshold = 0.5f;
 
@@ -34,6 +33,10 @@ public:
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Exposure")
 	float Offset = 2.0f;
+
+	// false = 不要求暴露比例，可以直接收取；true = 必须达到 ExposureThreshold
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Exposure")
+	bool Required_Exposure = false;
 
 	UPROPERTY(BlueprintReadWrite, Category = "Exposure")
 	bool IsCollected = false;
@@ -51,5 +54,5 @@ public:
 	bool CanCollect() const;
 
 	UFUNCTION(BlueprintCallable, Category = "Exposure")
-	void CalculateExposureRatio() const;
+	void CalculateExposureRatio();
 };
