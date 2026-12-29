@@ -91,6 +91,13 @@ EDigOutcome UDigInteractionComponent::TryDigFromRay(FVector Start, FVector End)
         // 打到石头/栅栏/文物：不是土。
         LastHitDigSite = nullptr;
         OnDigResult(EDigOutcome::WrongTarget, Hit.ImpactPoint, HitActor);
+        //UMyCustomComponent* TargetComp = HitResult.GetActor()->FindComponentByClass<UMyCustomComponent>();
+        //UStaticMeshComponent* MeshComp = actor->FindComponentByClass<UStaticMeshComponent>();
+        if ((HitActor != nullptr))
+        {
+            UStaticMeshComponent* TargetComp = HitActor->FindComponentByClass<UStaticMeshComponent>();
+            TargetComp->CalculateExposureRatio();
+        }
         return EDigOutcome::WrongTarget;
     }
 
