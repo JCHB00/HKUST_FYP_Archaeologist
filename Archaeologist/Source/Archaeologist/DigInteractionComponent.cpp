@@ -15,6 +15,7 @@
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
 
+
 UDigInteractionComponent::UDigInteractionComponent()
 {
     // 这个组件不需要 Tick，只在玩家点鼠标时才做事。
@@ -96,7 +97,7 @@ EDigOutcome UDigInteractionComponent::TryDigFromRay(FVector Start, FVector End)
         if ((HitActor != nullptr))
         {
             UStaticMeshComponent* TargetComp = HitActor->FindComponentByClass<UStaticMeshComponent>();
-            TargetComp->CalculateExposureRatio();
+            //TargetComp->CalculateExposureRatio();
         }
         return EDigOutcome::WrongTarget;
     }

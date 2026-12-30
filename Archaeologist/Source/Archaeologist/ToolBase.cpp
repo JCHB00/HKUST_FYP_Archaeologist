@@ -20,6 +20,20 @@ AToolBase::AToolBase()
     ToolMesh->SetSimulatePhysics(false);
 }
 
+void AToolBase::BeginPlay()
+{
+    Super::BeginPlay();
+
+    // 若 Class Defaults 沒手動填 ToolData，就從 DT_Tools 對應列補齊
+    if (ToolData.ToolID.IsNone() && ToolDataRow.DataTable && !ToolDataRow.RowName.IsNone())
+    {
+        if (const FToolData* Row = ToolDataRow.GetRow<FToolData>(TEXT("AToolBase::BeginPlay")))
+        {
+            InitializeFromToolData(*Row);
+        }
+    }
+}
+
 void AToolBase::OnEquip()
 {
     SetActorHiddenInGame(false);
@@ -33,3 +47,11 @@ void AToolBase::OnUnequip()
     SetActorHiddenInGame(true);
 }
 
+void AToolBase::InitializeFromToolData(const FToolData& InData)
+{
+    ToolData = InData;
+    if (!ToolData.ToolClass)
+    {
+        ToolData.ToolClass = GetClass();
+    }
+}

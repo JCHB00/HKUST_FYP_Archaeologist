@@ -54,15 +54,9 @@ void ADigSite::OnConstruction(const FTransform& Transform)
 void ADigSite::BeginPlay()
 {
     Super::BeginPlay();
-
-    const FIntVector Size = GridSize.ToIntVector();
-    const int32 ExpectedCells =
-        FMath::Max(0, Size.X) * FMath::Max(0, Size.Y) * FMath::Max(0, Size.Z);
-
-    // 直接 PIE 複製世界時 Transient 的格子表不會被複製，
-    // 但 HISM 實例數仍 > 0，所以不能只看實例數。
-    if (Blocks && (Blocks->GetInstanceCount() == 0 ||
-        CellOccupied.Num() != ExpectedCells))
+    // 兜底：运行时 SpawnActor 出来的实例，OnConstruction 已经跑过，一般没问题；
+    // 但如果游戏里改了 GridSize / 网格，这里能救回来。
+    if (Blocks && Blocks->GetInstanceCount() == 0)
     {
         RebuildSite();
     }

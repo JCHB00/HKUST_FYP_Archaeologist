@@ -4,6 +4,7 @@
 #include "ToolInventoryComponent.h"
 #include "ToolBase.h"
 #include "GameFramework/Character.h"
+#include "ArtifactInventorySubsystem.h"
 
 UToolInventoryComponent::UToolInventoryComponent()
 {
@@ -47,6 +48,16 @@ void UToolInventoryComponent::AddExistingTool(AToolBase* NewTool)
 
     // 2. 加入陣列
     ToolActors.Add(NewTool);
+    AvailableTools.Add(NewTool->GetToolData()); // 同步 UI 資料
+
+    // 同步到統一背包 Subsystem
+    if (UGameInstance* GI = GetOwner()->GetGameInstance())
+    {
+        if (UArtifactInventorySubsystem* Inv = GI->GetSubsystem<UArtifactInventorySubsystem>())
+        {
+            Inv->AddToolEntry(NewTool->GetToolData());
+        }
+    }
 
     // 3. 如果你有用 DataTable 的 UI，這裡可能需要生成一個假的 ToolData 塞進 AvailableTools
     // 但為了測試，我們直接裝備最後撿到的這把
