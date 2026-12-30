@@ -188,4 +188,10 @@ protected:
 
     /** 把一个格子的土标记为挖掉（不含 HISM 操作）。 */
     void MarkCellEmpty(const FIntVector& Cell);
+
+public:
+    /*該格是否被泥土占有*/
+    bool IsSoilOccupiedAtWorldPoint(const FVector& WorldPoint) const;
 };
+
+
