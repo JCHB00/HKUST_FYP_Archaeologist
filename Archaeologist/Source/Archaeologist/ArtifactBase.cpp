@@ -1,6 +1,7 @@
 #include "ArtifactBase.h"
 #include "Components/StaticMeshComponent.h"
 #include "ArtifactInventorySubsystem.h" // 加「收起」交互
+#include "ArtifactExposureComponent.h"
 
 AArtifactBase::AArtifactBase()
 {
@@ -18,11 +19,17 @@ void AArtifactBase::CollectToInventory()
 {
     ArtifactData.ArtifactClass = GetClass(); // eg 自動補成 BP_Bowl
 
-    if (UArtifactInventorySubsystem* Inv =
-        GetGameInstance()->GetSubsystem<UArtifactInventorySubsystem>())
+    if (UArtifactInventorySubsystem* Inv = GetGameInstance()->GetSubsystem<UArtifactInventorySubsystem>())
     {
         Inv->AddArtifact(ArtifactData);
     }
+
+    //在Destroy前檢查幾件事情：
+    /*
+    1) HP
+    2）暴露判定情況
+    */
+
     Destroy();
 }
 

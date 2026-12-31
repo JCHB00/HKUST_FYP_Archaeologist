@@ -14,7 +14,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Pawn.h"
 #include "GameFramework/PlayerController.h"
-
+#include "ArtifactExposureComponent.h"
 
 UDigInteractionComponent::UDigInteractionComponent()
 {
@@ -96,8 +96,11 @@ EDigOutcome UDigInteractionComponent::TryDigFromRay(FVector Start, FVector End)
         //UStaticMeshComponent* MeshComp = actor->FindComponentByClass<UStaticMeshComponent>();
         if ((HitActor != nullptr))
         {
-            UStaticMeshComponent* TargetComp = HitActor->FindComponentByClass<UStaticMeshComponent>();
-            //TargetComp->CalculateExposureRatio();
+            if (UArtifactExposureComponent* TargetComp = HitActor->FindComponentByClass<UArtifactExposureComponent>())//已經debug 發現類型用錯
+            {
+                TargetComp->CalculateExposureRatio();//每次用鼠標點擊/挖掘，一旦擊中文物就會計算文物的暴露情況
+            }
+            
         }
         return EDigOutcome::WrongTarget;
     }

@@ -36,7 +36,7 @@ public:
 
 	// false = 不要求暴露比例，可以直接收取；true = 必须达到 ExposureThreshold
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Exposure")
-	bool Required_Exposure = false;
+	bool Required_Exposure = true;//默認true:每一個actor都需要進行暴露判定
 
 	UPROPERTY(BlueprintReadWrite, Category = "Exposure")
 	bool IsCollected = false;
