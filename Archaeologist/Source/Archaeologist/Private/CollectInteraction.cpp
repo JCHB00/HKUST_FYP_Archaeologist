@@ -2,6 +2,21 @@
 
 
 #include "CollectInteraction.h"
+#include "Components/StaticMeshComponent.h"
+#include "Engine/StaticMesh.h"
+#include "EngineUtils.h"
+#include "Camera/PlayerCameraManager.h"
+#include "CollisionQueryParams.h"
+#include "DrawDebugHelpers.h"
+#include "Engine/HitResult.h"
+#include "Engine/World.h"
+#include "GameFramework/Pawn.h"
+#include "GameFramework/PlayerController.h"
+
+#include "../DigInteractionComponent.h"
+#include "ArtifactExposureComponent.h"
+#include "../DigSite.h"
+#include "../ArtifactBase.h"
 
 // Sets default values for this component's properties
 UCollectInteraction::UCollectInteraction()
@@ -9,7 +24,7 @@ UCollectInteraction::UCollectInteraction()
 	// Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
 	// off to improve performance if you don't need them.
 	PrimaryComponentTick.bCanEverTick = false;
-    //²»ÐèÒªtick ÊÂ¼þ
+    //ä¸éœ€è¦tick äº‹ä»¶
 
 	// ...
 }
@@ -36,80 +51,49 @@ void UCollectInteraction::TickComponent(float DeltaTime, ELevelTick TickType, FA
 /*
 ===================================================Key Function=====================================================
 */
-void UCollectInteraction::::TryCollect()
+
+//éœ€è¦Callè¼”åŠ©å‡½æ•¸å’Œæš´éœ²åˆ¤å®š+æ–‡ç‰©å€‰åº«
+void UCollectInteraction::TryCollect()
 {
-    //ÐèÒªCallÝoÖúº¯”µºÍ±©Â¶ÅÐ¶¨+ÎÄÎï‚}Žì
-}
+	AActor* Owner = GetOwner();
+	UDigInteractionComponent* Dig;
+	if(Owner)
+	{
+		Dig = Owner->FindComponentByClass<UDigInteractionComponent>();//æŸ¥æ˜¯å¦æœ‰å°æ‡‰çš„Component
+	}
+	else
+	{
+		Dig = nullptr;
+	}
 
-bool UCollectInteraction::GetViewPoint(FVector& OutLocation, FRotator& OutRotation) const
-{
-    //ÍÓÃDigInteractionComponent.cppµÄ´ú´a
-    // 
-    // Ä¿±ê£º¸ø³ö"Íæ¼Ò´Ë¿ÌÕæÕý¿´µ½µÄÎ»ÖÃºÍ³¯Ïò"¡£
-    //   Õâ¸öÏîÄ¿ÓÐÁ½Ì¨Ïà»ú£¨Camera1 Õ¾Á¢ / Camera2 ¶×ÏÂ£©£¬°´ C ÇÐ»»£¬
-    //   ËùÒÔ²»ÄÜ×Ô¼º°´ BaseEyeHeight Ëã£¬±ØÐëÎÊ PlayerCameraManager ÏÖÔÚÓÃµÄÊÇÄÄÌ¨¡£
+	if(!Dig)
+	{
+		return;//æ²’æœ‰å°±çµ‚æ­¢
+	}
 
-    const AActor* OwnerActor = GetOwner();
-    if (!OwnerActor)
-    {
-        return false;
-    }
+	FHitResult Hit;
+	if(!Dig->ProbeAim(Hit))//èª¿ç”¨DigInteraction çš„å‡½æ•¸é€²è¡Œå°„ç¶«æª¢æ¸¬
+	{
+		return;//æ²’æœ‰æ“Šä¸­ç›®æ¨™å°±return
+	}
+    
+	AActor* HitActor = Hit.GetActor();
+	if (AArtifactBase* Artifact = Cast<AArtifactBase>(HitActor))
+	{
+		UArtifactExposureComponent* Exposure = Artifact->FindComponentByClass<UArtifactExposureComponent>();
+		if (!Exposure)
+		{
+			return;
+		}
 
-    if (const APawn* Pawn = Cast<APawn>(OwnerActor))
-    {
-        if (const APlayerController* PC = Cast<APlayerController>(Pawn->GetController()))
-        {
-            if (PC->PlayerCameraManager)
-            {
-                OutLocation = PC->PlayerCameraManager->GetCameraLocation();
-                OutRotation = PC->PlayerCameraManager->GetCameraRotation();
-                return true;
-            }
-        }
-    }
-
-    // ¶µµ×£ºAI ¿ØÖÆ¡¢±à¼­Æ÷Ô¤ÀÀ¡¢»¹Ã»ÓÐ Controller µÄÊ±ºò¡£
-    OwnerActor->GetActorEyesViewPoint(OutLocation, OutRotation);
-    return true;
-}
-
-bool UCollectInteraction::ProbeAim(FHitResult& OutHit) const
-{
-    FVector ViewLocation = FVector::ZeroVector;
-    FRotator ViewRotation = FRotator::ZeroRotator;
-    if (!GetViewPoint(ViewLocation, ViewRotation))
-    {
-        return false;
-    }
-
-    const FVector End = ViewLocation + ViewRotation.Vector() * (double)DigDistance;
-    return ProbeAimFromRay(ViewLocation, End, OutHit);
-}
-
-bool UCollectInteraction::ProbeAimFromRay(FVector Start, FVector End, FHitResult& OutHit) const
-{
-    UWorld* World = GetWorld();
-    if (!World)
-    {
-        return false;
-    }
-
-    // ºöÂÔ Owner ×Ô¼º£¨Íæ¼Ò½ºÄÒÌåµ²ÔÚÏà»úÇ°Ãæ£¬²»ºöÂÔ¾ÍÓÀÔ¶Ö»´òµ½×Ô¼ºµÄ½ºÄÒ£©¡£
-    FCollisionQueryParams QueryParams(TEXT("DigAim"), /*bTraceComplex=*/false, GetOwner());
-    for (const TObjectPtr<AActor>& Ignored : ExtraIgnoredActors)
-    {
-        if (Ignored)
-        {
-            QueryParams.AddIgnoredActor(Ignored);
-        }
-    }
-
-    return World->SweepSingleByChannel(
-        OutHit,
-        Start,
-        End,
-        FQuat::Identity,
-        TraceChannel,
-        FCollisionShape::MakeSphere(DigRadius),
-        QueryParams);
+		Exposure->CalculateExposureRatio(); // æ›´æ–°æœ€æ–°æš´éœ²æ¯”ä¾‹
+		if (Exposure->CanCollect())//åˆ¤å®š
+		{
+			Artifact->CollectToInventory(); // Call function æ–‡ç‰©æ”¶å…¥èƒŒåŒ…
+		}
+		else
+		{
+			return;
+		}
+	}
 }
